@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Inmobiliario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f5f5f0;color:#1a1a1a;display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:200px;min-width:200px;background:#111;color:#fff;display:flex;flex-direction:column;padding:0;height:100vh;overflow-y:auto}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;border-bottom:1px solid #222}
+.sidebar-logo .logo-icon{width:30px;height:30px;background:#25D366;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.sidebar-logo .logo-text{font-size:13px;font-weight:600;line-height:1.2}
+.sidebar-logo .logo-sub{font-size:10px;color:#888;font-weight:400}
+.sidebar-section{padding:16px 12px 4px;font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:13px;color:#aaa;cursor:pointer;border-radius:6px;margin:1px 6px;transition:all 0.15s}
+.sidebar-item:hover{background:#1e1e1e;color:#fff}
+.sidebar-item.active{background:#1e1e1e;color:#fff}
+.sidebar-item i{width:16px;font-size:13px}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:#f5f5f0;padding:20px 28px 0;flex-shrink:0}
+.topbar h1{font-size:22px;font-weight:600;color:#111}
+.topbar p{font-size:13px;color:#888;margin-top:2px}
+
+/* VIEWS */
+.view{display:none;flex:1;overflow:hidden;flex-direction:column}
+.view.active{display:flex}
+
+/* ── CLIENTES VIEW ── */
+.clients-toolbar{padding:16px 28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#f5f5f0;flex-shrink:0}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#aaa;font-size:13px}
+.search-box input{width:100%;padding:9px 12px 9px 34px;border:1px solid #e0e0d8;border-radius:8px;background:#fff;font-size:13px;font-family:inherit;outline:none;color:#111}
+.search-box input:focus{border-color:#25D366}
+.filter-sel{padding:9px 12px;border:1px solid #e0e0d8;border-radius:8px;background:#fff;font-size:13px;font-family:inherit;color:#444;outline:none;cursor:pointer}
+.btn-new{padding:9px 18px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit;white-space:nowrap;transition:background 0.15s}
+.btn-new:hover{background:#1db954}
+
+.clients-grid{padding:0 28px 28px;overflow-y:auto;flex:1}
+.cards-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding-top:4px}
+.client-card{background:#fff;border-radius:12px;padding:18px;border:1.5px solid #e8e8e2;cursor:pointer;transition:all 0.15s;position:relative}
+.client-card:hover{border-color:#25D366;box-shadow:0 4px 16px rgba(0,0,0,0.08)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.card-name{font-size:14px;font-weight:600;color:#111}
+.card-phone{font-size:12px;color:#888;margin-top:1px;display:flex;align-items:center;gap:4px}
+.card-actions{position:absolute;top:14px;right:14px;display:flex;gap:4px;opacity:0;transition:opacity 0.15s}
+.client-card:hover .card-actions{opacity:1}
+.card-act-btn{width:26px;height:26px;border:none;border-radius:6px;background:#f5f5f0;cursor:pointer;font-size:12px;color:#666;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.card-act-btn:hover{background:#eee;color:#111}
+.card-act-btn.del:hover{background:#fee2e2;color:#dc2626}
+.stage-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:10px}
+.card-desc{font-size:12px;color:#666;line-height:1.5;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:11px;background:#f5f5f0;color:#555}
+.tag i{font-size:10px}
+
+/* Stage colors */
+.s-nuevo{background:#dbeafe;color:#1d4ed8}
+.s-contactado{background:#fef3c7;color:#92400e}
+.s-interesado{background:#f3e8ff;color:#7e22ce}
+.s-visita{background:#dcfce7;color:#166534}
+.s-negociacion{background:#ffedd5;color:#9a3412}
+.s-cerrado{background:#dcfce7;color:#166534}
+.s-perdido{background:#fee2e2;color:#991b1b}
+
+/* KANBAN */
+.kanban-wrap{padding:0 28px 28px;overflow-x:auto;overflow-y:hidden;flex:1;display:flex}
+.kanban-board{display:flex;gap:14px;min-width:max-content;padding-top:4px;align-items:flex-start}
+.kanban-col{width:220px;flex-shrink:0}
+.kanban-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px 8px 0 0;margin-bottom:8px;font-size:12px;font-weight:600}
+.kanban-count{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.kanban-cards{display:flex;flex-direction:column;gap:8px}
+.kanban-card{background:#fff;border-radius:10px;padding:14px;border:1px solid #e8e8e2;cursor:pointer;transition:all 0.15s}
+.kanban-card:hover{border-color:#aaa;box-shadow:0 2px 8px rgba(0,0,0,0.07)}
+.kc-name{font-size:13px;font-weight:600;color:#111;margin-bottom:3px}
+.kc-phone{font-size:11px;color:#aaa;margin-bottom:8px}
+.kc-budget{font-size:13px;font-weight:600;color:#25D366;margin-bottom:4px}
+.kc-info{font-size:11px;color:#888}
+
+/* ANALYTICS */
+.analytics-wrap{padding:0 28px 28px;overflow-y:auto;flex:1}
+.analytics-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;padding-top:4px}
+.am-card{background:#fff;border-radius:12px;padding:20px;border:1px solid #e8e8e2}
+.am-label{font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:600}
+.am-val{font-size:32px;font-weight:700;color:#111;line-height:1}
+.am-sub{font-size:11px;color:#aaa;margin-top:6px}
+.am-val.green{color:#16a34a}
+.am-val.blue{color:#2563eb}
+.am-val.red{color:#dc2626}
+
+.analytics-body{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.analytics-left,.analytics-right{display:flex;flex-direction:column;gap:16px}
+.an-card{background:#fff;border-radius:12px;padding:20px;border:1px solid #e8e8e2}
+.an-card h3{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-row-label{font-size:12px;color:#555;min-width:110px;text-align:right}
+.bar-row-track{flex:1;background:#f0f0eb;border-radius:4px;height:22px;overflow:hidden}
+.bar-row-fill{height:100%;border-radius:4px;transition:width 0.4s;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:600;color:#fff}
+.dist-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f5f5f0;font-size:13px}
+.dist-row:last-child{border:none}
+.dist-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dist-name{flex:1;margin-left:8px;color:#333}
+.dist-pct{color:#888;font-size:12px}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:1000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;width:100%;max-width:580px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,0.2);margin:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.modal-header h2{font-size:18px;font-weight:700;color:#111}
+.modal-close{width:32px;height:32px;border:none;background:#f5f5f0;border-radius:8px;cursor:pointer;font-size:16px;color:#666;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:#eee}
+.form-section{margin-bottom:20px}
+.form-section-title{font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1.5px solid #e0e0d8;border-radius:8px;font-size:13px;font-family:inherit;color:#111;outline:none;background:#fff;transition:border-color 0.15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#25D366}
+.form-group textarea{resize:vertical;min-height:80px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;padding-top:16px;border-top:1px solid #f0f0eb;margin-top:8px}
+.btn-cancel{padding:10px 20px;background:#f5f5f0;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:#444}
+.btn-cancel:hover{background:#eee}
+.btn-save{padding:10px 22px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;transition:background 0.15s}
+.btn-save:hover{background:#1db954}
+
+/* SETTINGS (tipos de propiedad) */
+.settings-wrap{padding:0 28px 28px;overflow-y:auto;flex:1}
+.settings-card{background:#fff;border-radius:12px;padding:24px;border:1px solid #e8e8e2;max-width:520px;margin-top:4px}
+.settings-card h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.settings-card p{font-size:13px;color:#888;margin-bottom:18px}
+.prop-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.prop-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f5f5f0;border-radius:8px;font-size:13px}
+.prop-item span{flex:1}
+.prop-del{border:none;background:none;color:#aaa;cursor:pointer;font-size:13px;padding:4px}
+.prop-del:hover{color:#dc2626}
+.add-prop-row{display:flex;gap:8px}
+.add-prop-row input{flex:1;padding:9px 12px;border:1.5px solid #e0e0d8;border-radius:8px;font-size:13px;font-family:inherit;outline:none}
+.add-prop-row input:focus{border-color:#25D366}
+.btn-add-prop{padding:9px 16px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.empty-state{text-align:center;padding:40px 20px;color:#aaa;font-size:13px}
+.empty-state i{font-size:32px;display:block;margin-bottom:10px;color:#ddd}
+
+@media(max-width:700px){
+  .sidebar{width:56px;min-width:56px}
+  .sidebar-logo .logo-text,.sidebar-logo .logo-sub,.sidebar-item span,.sidebar-section{display:none}
+  .sidebar-logo{justify-content:center;padding:16px 8px}
+  .sidebar-item{justify-content:center;padding:10px}
+  .analytics-body{grid-template-columns:1fr}
+  .topbar h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fab fa-whatsapp" style="color:#fff"></i></div>
+    <div>
+      <div class="logo-text">CRM Inmobiliario</div>
+      <div class="logo-sub">Tu asesor de ventas</div>
+    </div>
+  </div>
+  <div class="sidebar-section">Vistas</div>
+  <div class="sidebar-item active" onclick="switchView('clientes',this)"><i class="fas fa-users"></i><span>Clientes</span></div>
+  <div class="sidebar-item" onclick="switchView('embudo',this)"><i class="fas fa-filter"></i><span>Embudo de ventas</span></div>
+  <div class="sidebar-item" onclick="switchView('analiticas',this)"><i class="fas fa-chart-bar"></i><span>Analíticas</span></div>
+  <div class="sidebar-section">Herramientas</div>
+  <div class="sidebar-item" onclick="switchView('propiedades',this)"><i class="fas fa-home"></i><span>Mis propiedades</span></div>
+  <div class="sidebar-item" onclick="exportCSV()"><i class="fas fa-download"></i><span>Exportar datos</span></div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- CLIENTES -->
+  <div id="view-clientes" class="view active">
+    <div class="topbar">
+      <h1>Clientes</h1>
+      <p>Gestiona tus leads de WhatsApp</p>
+    </div>
+    <div class="clients-toolbar">
+      <div class="search-box"><i class="fas fa-search"></i><input type="text" id="search-inp" placeholder="Buscar por nombre, número, descripción..." oninput="renderCards()"></div>
+      <select class="filter-sel" id="filter-stage" onchange="renderCards()">
+        <option value="">Todas las etapas</option>
+        <option>Nuevo lead</option><option>Contactado</option><option>Interesado</option>
+        <option>Visita agendada</option><option>Negociación</option><option>Cerrado</option><option>Perdido</option>
+      </select>
+      <select class="filter-sel" id="filter-visit" onchange="renderCards()">
+        <option value="">Todas las visitas</option>
+        <option value="Sí">Con visita</option><option value="No">Sin visita</option>
+      </select>
+      <select class="filter-sel" id="filter-tipo" onchange="renderCards()">
+        <option value="">Todo tipo</option>
+      </select>
+      <button class="btn-new" onclick="openModal(null)"><i class="fas fa-plus"></i> Nuevo cliente</button>
+    </div>
+    <div class="clients-grid"><div class="cards-container" id="cards-container"></div><div id="cards-empty" class="empty-state" style="display:none"><i class="fas fa-user-slash"></i>No hay clientes. ¡Agrega el primero!</div></div>
+  </div>
+
+  <!-- EMBUDO KANBAN -->
+  <div id="view-embudo" class="view">
+    <div class="topbar">
+      <h1>Embudo de ventas</h1>
+      <p>Vista kanban de tu pipeline</p>
+    </div>
+    <div class="kanban-wrap">
+      <div class="kanban-board" id="kanban-board"></div>
+    </div>
+  </div>
+
+  <!-- ANALITICAS -->
+  <div id="view-analiticas" class="view">
+    <div class="topbar">
+      <h1>Analíticas</h1>
+      <p>Métricas y rendimiento de tu CRM</p>
+    </div>
+    <div class="analytics-wrap">
+      <div class="analytics-metrics" id="analytics-metrics"></div>
+      <div class="analytics-body">
+        <div class="analytics-left">
+          <div class="an-card">
+            <h3>Clientes por etapa</h3>
+            <div id="stage-bars"></div>
+          </div>
+        </div>
+        <div class="analytics-right">
+          <div class="an-card">
+            <h3>Tipo de propiedad</h3>
+            <div id="tipo-dist"></div>
+          </div>
+          <div class="an-card">
+            <h3>Fuente del lead</h3>
+            <div id="fuente-dist"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIS PROPIEDADES -->
+  <div id="view-propiedades" class="view">
+    <div class="topbar">
+      <h1>Mis propiedades</h1>
+      <p>Edita los tipos de propiedad que ofreces</p>
+    </div>
+    <div class="settings-wrap">
+      <div class="settings-card">
+        <h3>Tipos de propiedad</h3>
+        <p>Estos son los tipos que aparecen al agregar o editar un cliente.</p>
+        <div class="prop-list" id="prop-list"></div>
+        <div class="add-prop-row">
+          <input type="text" id="new-prop-inp" placeholder="Ej: Penthouse, Villa, Lote..." onkeydown="if(event.key==='Enter')addProp()">
+          <button class="btn-add-prop" onclick="addProp()"><i class="fas fa-plus"></i> Agregar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MODAL EDITAR/CREAR -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalBg(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="modal-title">Nuevo cliente</h2>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Información de contacto</div>
+      <div class="form-row">
+        <div class="form-group"><label>Nombre completo *</label><input type="text" id="f-nombre" placeholder="Ej: María Quispe"></div>
+        <div class="form-group"><label>Número de WhatsApp *</label><input type="text" id="f-numero" placeholder="+591 7XXXXXXX"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Estado en el embudo</div>
+      <div class="form-row">
+        <div class="form-group"><label>Etapa actual</label>
+          <select id="f-etapa">
+            <option>Nuevo lead</option><option>Contactado</option><option>Interesado</option>
+            <option>Visita agendada</option><option>Negociación</option><option>Cerrado</option><option>Perdido</option>
+          </select>
+        </div>
+        <div class="form-group"><label>¿Visita agendada?</label>
+          <select id="f-visita"><option value="No">No</option><option value="Sí">Sí</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Fecha de visita</label><input type="date" id="f-fecha"></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Propiedad de interés</div>
+      <div class="form-row">
+        <div class="form-group"><label>Tipo de propiedad</label><select id="f-tipo"></select></div>
+        <div class="form-group"><label>Presupuesto estimado</label><input type="text" id="f-presupuesto" placeholder="$75,000"></div>
+      </div>
+      <div class="form-group"><label>Zona / Sector de interés</label><input type="text" id="f-zona" placeholder="Ej: Zona central, Norte..."></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Notas</div>
+      <div class="form-group"><label>Descripción y notas importantes</label><textarea id="f-desc" placeholder="Detalles del cliente, preferencias, seguimiento..."></textarea></div>
+      <div class="form-group"><label>Fuente del lead</label>
+        <select id="f-fuente">
+          <option>WhatsApp directo</option><option>Referido</option><option>Instagram</option>
+          <option>Facebook</option><option>Portal web</option><option>Llamada</option><option>Otro</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveClient()"><i class="fas fa-check"></i> Guardar cliente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES=['Nuevo lead','Contactado','Interesado','Visita agendada','Negociación','Cerrado','Perdido'];
+const STAGE_COLORS={
+  'Nuevo lead':   {bg:'#dbeafe',text:'#1d4ed8',bar:'#3b82f6',kbg:'#eff6ff',kborder:'#bfdbfe',ktext:'#1d4ed8'},
+  'Contactado':   {bg:'#fef3c7',text:'#92400e',bar:'#f59e0b',kbg:'#fffbeb',kborder:'#fde68a',ktext:'#92400e'},
+  'Interesado':   {bg:'#f3e8ff',text:'#7e22ce',bar:'#a855f7',kbg:'#faf5ff',kborder:'#e9d5ff',ktext:'#7e22ce'},
+  'Visita agendada':{bg:'#dcfce7',text:'#166534',bar:'#22c55e',kbg:'#f0fdf4',kborder:'#bbf7d0',ktext:'#166534'},
+  'Negociación':  {bg:'#ffedd5',text:'#9a3412',bar:'#f97316',kbg:'#fff7ed',kborder:'#fed7aa',ktext:'#9a3412'},
+  'Cerrado':      {bg:'#dcfce7',text:'#166534',bar:'#16a34a',kbg:'#f0fdf4',kborder:'#bbf7d0',ktext:'#166534'},
+  'Perdido':      {bg:'#fee2e2',text:'#991b1b',bar:'#ef4444',kbg:'#fef2f2',kborder:'#fecaca',ktext:'#991b1b'},
+};
+const AVATAR_COLORS=['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#10b981','#ef4444','#06b6d4','#84cc16'];
+const DIST_COLORS=['#3b82f6','#22c55e','#a855f7','#f97316','#f59e0b','#ec4899','#06b6d4'];
+
+let clients=[];
+let propTypes=[];
+let editingId=null;
+
+function loadData(){
+  try{
+    const c=localStorage.getItem('crm2_clients');
+    const p=localStorage.getItem('crm2_proptypes');
+    if(c)clients=JSON.parse(c);
+    if(p)propTypes=JSON.parse(p);
+  }catch(e){}
+  if(!propTypes.length) propTypes=['Casa','Departamento','Terreno','Oficina/Local','Inversión'];
+  if(!clients.length){
+    clients=[
+      {id:1,nombre:'María Quispe',numero:'+591 71234567',etapa:'Interesado',visita:'Sí',fecha:'2026-05-12',tipo:'Departamento',presupuesto:'$75,000',zona:'Zona central',desc:'Busca depto 2 dormitorios en zona central. Contactó por WhatsApp el viernes. Tiene urgencia de mudar...',fuente:'WhatsApp directo',created:Date.now()-86400000*3},
+      {id:2,nombre:'Carlos Mamani',numero:'+591 76543210',etapa:'Visita agendada',visita:'Sí',fecha:'2026-05-10',tipo:'Casa',presupuesto:'$120,000',zona:'Zona norte',desc:'Quiere casa con jardín para familia de 5. Tiene pre-aprobación bancaria de Banco Unión.',fuente:'Referido',created:Date.now()-86400000*5},
+      {id:3,nombre:'Ana Torrico',numero:'+591 79876543',etapa:'Negociación',visita:'Sí',fecha:'',tipo:'Departamento',presupuesto:'$65,000',zona:'Av. H. Siles',desc:'Ya visitó 2 propiedades. Le interesa la de Av. Hernando Siles. Está negociando precio, pide 5k de...',fuente:'Instagram',created:Date.now()-86400000*7},
+      {id:4,nombre:'Roberto Flores',numero:'+591 77654321',etapa:'Cerrado',visita:'Sí',fecha:'',tipo:'Terreno',presupuesto:'$45,000',zona:'Zona sur',desc:'Firmó contrato el 30 de abril. Compra terreno en zona sur. Pago al contado.',fuente:'WhatsApp directo',created:Date.now()-86400000*10},
+      {id:5,nombre:'Laura Gutiérrez',numero:'+591 70123456',etapa:'Contactado',visita:'No',fecha:'',tipo:'Oficina/Local',presupuesto:'$90,000',zona:'Centro',desc:'Interesada en local para cafetería en zona céntrica. Pidió más fotos por WhatsApp.',fuente:'Facebook',created:Date.now()-86400000*2},
+      {id:6,nombre:'Diego Vargas',numero:'+591 72345678',etapa:'Nuevo lead',visita:'No',fecha:'',tipo:'Oficina/Local',presupuesto:'',zona:'',desc:'Llegó por referido de Roberto. Aún no sabe qué busca. Llamar esta semana.',fuente:'Referido',created:Date.now()-86400000},
+      {id:7,nombre:'Sandra Paz',numero:'+591 73456789',etapa:'Perdido',visita:'Sí',fecha:'',tipo:'Departamento',presupuesto:'$55,000',zona:'Zona este',desc:'Se decidió por otra inmobiliaria. Tenía poco tiempo de respuesta como queja principal.',fuente:'Portal web',created:Date.now()-86400000*14},
+    ];
+    saveData();
+  }
+}
+
+function saveData(){
+  localStorage.setItem('crm2_clients',JSON.stringify(clients));
+  localStorage.setItem('crm2_proptypes',JSON.stringify(propTypes));
+}
+
+function getInitials(n){return n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}
+function getAvatarColor(n){let h=0;for(let c of n)h=(h+c.charCodeAt(0))%AVATAR_COLORS.length;return AVATAR_COLORS[h];}
+function getStageCls(s){return({
+  'Nuevo lead':'s-nuevo','Contactado':'s-contactado','Interesado':'s-interesado',
+  'Visita agendada':'s-visita','Negociación':'s-negociacion','Cerrado':'s-cerrado','Perdido':'s-perdido'
+})[s]||'s-nuevo';}
+
+function renderFilterTipo(){
+  const sel=document.getElementById('filter-tipo');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Todo tipo</option>'+propTypes.map(p=>`<option ${p===cur?'selected':''}>${p}</option>`).join('');
+}
+
+function renderCards(){
+  const q=(document.getElementById('search-inp').value||'').toLowerCase();
+  const es=document.getElementById('filter-stage').value;
+  const ev=document.getElementById('filter-visit').value;
+  const et=document.getElementById('filter-tipo').value;
+  let filtered=clients.filter(c=>{
+    if(q&&!c.nombre.toLowerCase().includes(q)&&!c.numero.includes(q)&&!(c.desc||'').toLowerCase().includes(q))return false;
+    if(es&&c.etapa!==es)return false;
+    if(ev&&c.visita!==ev)return false;
+    if(et&&c.tipo!==et)return false;
+    return true;
+  });
+  const cont=document.getElementById('cards-container');
+  const emp=document.getElementById('cards-empty');
+  if(!filtered.length){cont.innerHTML='';emp.style.display='block';return;}
+  emp.style.display='none';
+  const sc=STAGE_COLORS;
+  cont.innerHTML=filtered.map(c=>{
+    const col=getAvatarColor(c.nombre);
+    const sb=sc[c.etapa]||sc['Nuevo lead'];
+    const tags=[];
+    if(c.visita==='Sí')tags.push(`<span class="tag"><i class="fas fa-calendar-check"></i> Visita agendada</span>`);
+    if(c.fecha)tags.push(`<span class="tag"><i class="fas fa-calendar"></i> ${fmtDate(c.fecha)}</span>`);
+    if(c.tipo)tags.push(`<span class="tag"><i class="fas fa-home"></i> ${c.tipo}</span>`);
+    if(c.presupuesto)tags.push(`<span class="tag"><i class="fas fa-dollar-sign"></i> ${c.presupuesto}</span>`);
+    if(c.zona)tags.push(`<span class="tag"><i class="fas fa-map-marker-alt"></i> ${c.zona}</span>`);
+    if(c.fuente)tags.push(`<span class="tag"><i class="fas fa-share-alt"></i> ${c.fuente}</span>`);
+    return `<div class="client-card" onclick="openModal(${c.id})">
+      <div class="card-actions">
+        <button class="card-act-btn" onclick="event.stopPropagation();openModal(${c.id})" title="Editar"><i class="fas fa-pen"></i></button>
+        <button class="card-act-btn del" onclick="event.stopPropagation();deleteClient(${c.id})" title="Eliminar"><i class="fas fa-trash"></i></button>
+      </div>
+      <div class="card-header">
+        <div class="avatar" style="background:${col}20;color:${col}">${getInitials(c.nombre)}</div>
+        <div>
+          <div class="card-name">${c.nombre}</div>
+          <div class="card-phone"><i class="fab fa-whatsapp" style="color:#25D366"></i>${c.numero}</div>
+        </div>
+      </div>
+      <span class="stage-badge" style="background:${sb.bg};color:${sb.text}">${c.etapa}</span>
+      ${c.desc?`<div class="card-desc">${c.desc}</div>`:''}
+      <div class="card-tags">${tags.join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderKanban(){
+  const sc=STAGE_COLORS;
+  document.getElementById('kanban-board').innerHTML=STAGES.map(stage=>{
+    const col=sc[stage];
+    const cols=clients.filter(c=>c.etapa===stage);
+    return `<div class="kanban-col">
+      <div class="kanban-header" style="background:${col.kbg};border:1px solid ${col.kborder}">
+        <span style="color:${col.ktext}">${stage}</span>
+        <span class="kanban-count" style="background:${col.kborder};color:${col.ktext}">${cols.length}</span>
+      </div>
+      <div class="kanban-cards">${cols.map(c=>`
+        <div class="kanban-card" onclick="openModal(${c.id})">
+          <div class="kc-name">${c.nombre}</div>
+          <div class="kc-phone">${c.numero}</div>
+          ${c.presupuesto?`<div class="kc-budget">${c.presupuesto}</div>`:''}
+          ${c.fecha?`<div class="kc-info"><i class="fas fa-calendar" style="margin-right:4px"></i>${fmtDate(c.fecha)}</div>`:''}
+          ${c.tipo?`<div class="kc-info">${c.tipo}</div>`:''}
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAnalytics(){
+  const total=clients.length;
+  const cerrados=clients.filter(c=>c.etapa==='Cerrado').length;
+  const visitas=clients.filter(c=>c.visita==='Sí').length;
+  const perdidos=clients.filter(c=>c.etapa==='Perdido').length;
+  const conv=total?Math.round(cerrados/total*100):0;
+  document.getElementById('analytics-metrics').innerHTML=`
+    <div class="am-card"><div class="am-label">Total clientes</div><div class="am-val">${total}</div></div>
+    <div class="am-card"><div class="am-label">Cerrados</div><div class="am-val green">${cerrados}</div><div class="am-sub">ventas exitosas</div></div>
+    <div class="am-card"><div class="am-label">Visitas agendadas</div><div class="am-val blue">${visitas}</div></div>
+    <div class="am-card"><div class="am-label">Conversión</div><div class="am-val blue">${conv}%</div><div class="am-sub">leads → cerrados</div></div>
+    <div class="am-card"><div class="am-label">Perdidos</div><div class="am-val red">${perdidos}</div></div>
+  `;
+  const max=Math.max(...STAGES.map(s=>clients.filter(c=>c.etapa===s).length),1);
+  document.getElementById('stage-bars').innerHTML=STAGES.map(s=>{
+    const n=clients.filter(c=>c.etapa===s).length;
+    const col=STAGE_COLORS[s];
+    const pct=Math.max(n/max*100,3);
+    return `<div class="bar-row">
+      <span class="bar-row-label">${s}</span>
+      <div class="bar-row-track">
+        <div class="bar-row-fill" style="width:${pct}%;background:${col.bar}">${n}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  function renderDist(elId, values){
+    const tot=values.reduce((a,b)=>a+b.n,0)||1;
+    document.getElementById(elId).innerHTML=values.map((v,i)=>`
+      <div class="dist-row">
+        <span class="dist-dot" style="background:${DIST_COLORS[i%DIST_COLORS.length]}"></span>
+        <span class="dist-name">${v.k}</span>
+        <span class="dist-pct">${Math.round(v.n/tot*100)}%</span>
+      </div>`).join('');
+  }
+  const tipoMap={};clients.forEach(c=>{if(c.tipo)tipoMap[c.tipo]=(tipoMap[c.tipo]||0)+1;});
+  renderDist('tipo-dist',Object.entries(tipoMap).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({k,n})));
+  const fuenteMap={};clients.forEach(c=>{if(c.fuente)fuenteMap[c.fuente]=(fuenteMap[c.fuente]||0)+1;});
+  renderDist('fuente-dist',Object.entries(fuenteMap).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({k,n})));
+}
+
+function renderPropTypes(){
+  document.getElementById('prop-list').innerHTML=propTypes.length
+    ?propTypes.map((p,i)=>`<div class="prop-item"><span>${p}</span><button class="prop-del" onclick="deleteProp(${i})" title="Eliminar"><i class="fas fa-times"></i></button></div>`).join('')
+    :'<p style="font-size:13px;color:#aaa">Sin tipos. Agrega al menos uno.</p>';
+}
+
+function addProp(){
+  const inp=document.getElementById('new-prop-inp');
+  const val=inp.value.trim();
+  if(!val)return;
+  if(propTypes.includes(val)){alert('Ya existe ese tipo.');return;}
+  propTypes.push(val);saveData();renderPropTypes();populateTipoSelect();renderFilterTipo();inp.value='';
+}
+function deleteProp(i){
+  if(!confirm(`¿Eliminar "${propTypes[i]}"?`))return;
+  propTypes.splice(i,1);saveData();renderPropTypes();populateTipoSelect();renderFilterTipo();
+}
+
+function populateTipoSelect(){
+  const sel=document.getElementById('f-tipo');
+  const cur=sel.value;
+  sel.innerHTML=propTypes.map(p=>`<option ${p===cur?'selected':''}>${p}</option>`).join('');
+}
+
+function openModal(id){
+  editingId=id;
+  populateTipoSelect();
+  document.getElementById('modal-title').textContent=id?'Editar cliente':'Nuevo cliente';
+  if(id){
+    const c=clients.find(x=>x.id===id);if(!c)return;
+    document.getElementById('f-nombre').value=c.nombre;
+    document.getElementById('f-numero').value=c.numero;
+    document.getElementById('f-etapa').value=c.etapa;
+    document.getElementById('f-visita').value=c.visita||'No';
+    document.getElementById('f-fecha').value=c.fecha||'';
+    document.getElementById('f-tipo').value=c.tipo||propTypes[0]||'';
+    document.getElementById('f-presupuesto').value=c.presupuesto||'';
+    document.getElementById('f-zona').value=c.zona||'';
+    document.getElementById('f-desc').value=c.desc||'';
+    document.getElementById('f-fuente').value=c.fuente||'WhatsApp directo';
+  } else {
+    ['f-nombre','f-numero','f-presupuesto','f-fecha','f-zona','f-desc'].forEach(x=>document.getElementById(x).value='');
+    document.getElementById('f-etapa').value='Nuevo lead';
+    document.getElementById('f-visita').value='No';
+    document.getElementById('f-fuente').value='WhatsApp directo';
+    if(propTypes.length)document.getElementById('f-tipo').value=propTypes[0];
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');editingId=null;}
+function closeModalBg(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+
+function saveClient(){
+  const nombre=document.getElementById('f-nombre').value.trim();
+  const numero=document.getElementById('f-numero').value.trim();
+  if(!nombre||!numero){alert('Nombre y número son obligatorios.');return;}
+  const data={nombre,numero,
+    etapa:document.getElementById('f-etapa').value,
+    visita:document.getElementById('f-visita').value,
+    fecha:document.getElementById('f-fecha').value,
+    tipo:document.getElementById('f-tipo').value,
+    presupuesto:document.getElementById('f-presupuesto').value,
+    zona:document.getElementById('f-zona').value,
+    desc:document.getElementById('f-desc').value,
+    fuente:document.getElementById('f-fuente').value,
+  };
+  if(editingId){
+    const idx=clients.findIndex(c=>c.id===editingId);
+    if(idx>-1)clients[idx]={...clients[idx],...data};
+  } else {
+    data.id=Date.now();data.created=Date.now();
+    clients.push(data);
+  }
+  saveData();closeModal();renderAll();
+}
+
+function deleteClient(id){
+  if(!confirm('¿Eliminar este cliente?'))return;
+  clients=clients.filter(c=>c.id!==id);
+  saveData();renderAll();
+}
+
+function fmtDate(d){
+  if(!d)return'';
+  try{const[y,m,dd]=d.split('-');return`${dd} may ${y.slice(2)}`;}catch{return d;}
+}
+
+function exportCSV(){
+  const h=['Nombre','Número','Etapa','Tipo','Presupuesto','Zona','Visita','Fecha visita','Fuente','Descripción'];
+  const rows=clients.map(c=>[c.nombre,c.numero,c.etapa,c.tipo||'',c.presupuesto||'',c.zona||'',c.visita||'No',c.fecha||'',c.fuente||'',c.desc||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+  const csv=[h.join(','),...rows].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='crm_clientes.csv';a.click();
+}
+
+function switchView(name, el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  if(name==='embudo')renderKanban();
+  if(name==='analiticas')renderAnalytics();
+  if(name==='propiedades')renderPropTypes();
+}
+
+function renderAll(){
+  renderCards();renderFilterTipo();
+  if(document.getElementById('view-embudo').classList.contains('active'))renderKanban();
+  if(document.getElementById('view-analiticas').classList.contains('active'))renderAnalytics();
+}
+
+loadData();renderAll();
+</script>
+</body>
+</html>
